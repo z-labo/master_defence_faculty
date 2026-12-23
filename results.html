@@ -110,7 +110,7 @@
 </head>
 
 <body>
-<script src="app.js"></script>
+<script src="app.js?v=r8-03"></script>
 <form id="login" style="max-width:380px;margin:10vh auto;padding:24px">
 <small>宇都宮大学　光工学プログラム　令和8年度</small>
 <h1>修士論文発表会 · 集計</h1>
@@ -129,7 +129,7 @@
     <h1>令和8年度 宇都宮大学大学院 光工学プログラム 修士論文発表会 集計結果（教員）</h1>
 
     <div class="subtitle">
-      Dropbox フォルダ <code>/vote_results</code> に保存された JSON を元に、参加者ごとの平均点・票数をリアルタイムで集計表示します。
+      「再読み込み」で最新の提出内容を集計します。「評価しない」は平均点と票数に含みません。
     </div>
 
     <div class="info-bar">
@@ -220,7 +220,7 @@
         const totalEvaluators = data.totalEvaluators || 0;
 
         lastUpdatedSpan.textContent = "最終更新: " + lastUpdated;
-        recordCountSpan.textContent = "(発表者数: " + all_presenters.length + " / 審査委員数: " + totalEvaluators + ")";
+        recordCountSpan.textContent = "(発表者数: " + all_presenters.length + " / 提出者数: " + totalEvaluators + ")";
 
         tableBody.innerHTML = "";
 
@@ -228,7 +228,7 @@
           const tr = document.createElement('tr');
 
           const rankTd = document.createElement('td');
-          rankTd.textContent = idx + 1;
+          rankTd.textContent = p.voteCount ? idx + 1 : '—';
           tr.appendChild(rankTd);
 
           const idTd = document.createElement('td');
@@ -240,7 +240,7 @@
           tr.appendChild(nameTd);
 
           const avgTd = document.createElement('td');
-          avgTd.textContent = Number(p.avgScore ?? 0).toFixed(3);
+          avgTd.textContent = p.voteCount ? Number(p.avgScore).toFixed(3) : '—';
           tr.appendChild(avgTd);
 
           const cntTd = document.createElement('td');
@@ -248,7 +248,7 @@
           tr.appendChild(cntTd);
 
           const totalTd = document.createElement('td');
-          totalTd.textContent = Number(p.totalScore ?? 0).toFixed(3);
+          totalTd.textContent = p.voteCount ? Number(p.totalScore).toFixed(3) : '—';
           tr.appendChild(totalTd);
           
           
@@ -287,7 +287,7 @@
           .sort();
 
         // presenter 목록 수집 (presenterId -> presenterName)
-        const presenterMap = new Map();
+        const presenterMap = new Map(Object.values(DATA.items_by_date).flat().map(p=>[String(p.no),p.presenter]));
         for (const v of votes) {
           const results = Array.isArray(v?.results) ? v.results : [];
           for (const r of results) {
