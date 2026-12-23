@@ -110,6 +110,21 @@
 </head>
 
 <body>
+<script src="app.js"></script>
+<form id="login" style="max-width:380px;margin:10vh auto;padding:24px">
+<small>宇都宮大学　光工学プログラム　令和8年度</small>
+<h1>修士論文発表会 · 集計</h1>
+<label>メールアドレス<input style="box-sizing:border-box;width:100%;padding:12px;margin:8px 0 18px" type="email" name="email" required autocomplete="username"></label>
+<label>パスワード<input style="box-sizing:border-box;width:100%;padding:12px;margin:8px 0 18px" type="password" name="password" required autocomplete="current-password"></label>
+<button>ログイン</button><p id="message" role="alert"></p></form>
+<div id="page" hidden><button id="logout">ログアウト</button>
+<div style="margin:20px auto;max-width:980px;padding:16px;border:1px solid #bbb">
+<button class="btn" id="copyLink">共通評価リンクをコピー</button>
+<button class="btn" id="toggleVoting">受付設定</button>
+<span id="linkStatus" role="status"></span>
+<p>全評価者に同じリンクを共有してください。外部への転送はお控えください。</p></div>
+
+
   <div class="container">
     <h1>令和8年度 宇都宮大学大学院 光工学プログラム 修士論文発表会 集計結果（教員）</h1>
 
@@ -163,8 +178,9 @@
     -->
   </div>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
+  </div><script>
+    loginPage(true, async DATA => {
+      await manageLinks();
       const API_URL = "/api/results";
 
       const lastUpdatedSpan = document.getElementById('last-updated');
@@ -183,15 +199,7 @@
         refreshBtn.disabled = true;
 
         try {
-          const res = await fetch(API_URL + "?raw=1&raw=true", { cache: "no-store" });
-          if (!res.ok) {
-            const text = await res.text();
-            throw new Error("HTTP " + res.status + " " + text);
-          }
-          const data = await res.json();
-          if (!data.ok) {
-            throw new Error("API error: " + (data.error || "unknown"));
-          }
+          const data = await summary(DATA);
           latestData = data;
           renderResults(data);
           statusDiv.textContent = "更新完了";
@@ -205,20 +213,7 @@
         }
       }
 
-      async function fetchRawVotes() {
-        const res = await fetch(API_URL + "?raw=1", { cache: "no-store" });
-        if (!res.ok) {
-          const text = await res.text();
-          throw new Error("HTTP " + res.status + " " + text);
-        }
-        const data = await res.json();
-        if (!data.ok) throw new Error("API error: " + (data.error || "unknown"));
-        console.log("raw endpoint keys:", Object.keys(data), "rawVotes length:", (data.rawVotes || []).length);
-
-        return data.rawVotes || data.raw_votes || data.records || data.votes || [];
-
-      }
-
+      async function fetchRawVotes(){return (await summary(DATA)).rawVotes}
       function renderResults(data) {
         const all_presenters = Array.isArray(data.all_presenters) ? data.all_presenters : [];
         const lastUpdated = data.lastUpdated || "-";
