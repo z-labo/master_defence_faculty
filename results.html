@@ -111,7 +111,7 @@
 
 <body>
   <div class="container">
-    <h1>令和7年度 宇都宮大学大学院 光工学プログラム 修士論文発表会 集計結果（教員）</h1>
+    <h1>令和8年度 宇都宮大学大学院 光工学プログラム 修士論文発表会 集計結果（教員）</h1>
 
     <div class="subtitle">
       Dropbox フォルダ <code>/vote_results</code> に保存された JSON を元に、参加者ごとの平均点・票数をリアルタイムで集計表示します。
@@ -165,7 +165,7 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const API_URL = "https://master-s-thesis-presentation-session.onrender.com/api/results";
+      const API_URL = "/api/results";
 
       const lastUpdatedSpan = document.getElementById('last-updated');
       const recordCountSpan = document.getElementById('record-count');
@@ -263,7 +263,7 @@
             detailTd.textContent = "-";
           } else {
             const lines = details.map(d => {
-              const j = d.judgeId || "-";
+              const j = d.evaluatorName || "-";
               const s = (d.score != null) ? d.score.toString() : "-";
               const c = d.comment ? d.comment : "";
               return `${j}: ${s}点 ${c}`;
